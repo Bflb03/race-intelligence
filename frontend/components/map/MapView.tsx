@@ -11,24 +11,27 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import { circuits } from "../../data/circuits";
+import { Circuit } from "../../types/circuit";
+
 import NasaLayer from "./NasaLayer";
 import Legend from "./Legend";
 
 interface MapViewProps {
-  selectedCircuit: any;
-  setSelectedCircuit: (circuit: any) => void;
+  selectedCircuit: Circuit | null;
+  setSelectedCircuit: (circuit: Circuit) => void;
 }
-
 const circuitIcon = L.divIcon({
   html: `
-    <div style="
-      font-size:32px;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      width:32px;
-      height:32px;
-    ">
+    <div
+      style="
+        font-size:32px;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        width:32px;
+        height:32px;
+      "
+    >
       🏁
     </div>
   `,
@@ -43,7 +46,8 @@ function FitBounds() {
   useEffect(() => {
     const bounds = L.latLngBounds(
       circuits.map(
-        (circuit) => [circuit.lat, circuit.lng] as [number, number]
+        (circuit) =>
+          [circuit.lat, circuit.lng] as [number, number]
       )
     );
 
@@ -76,7 +80,7 @@ export default function MapView({
 
         <FitBounds />
 
-        <NasaLayer />
+        {/* <NasaLayer /> */}
 
         {circuits.map((circuit) => (
           <Marker

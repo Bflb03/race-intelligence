@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   getEonetEvents,
   EonetEvent,
 } from "../../services/eonet";
 
-import { calculateDistance } from "../../services/location";
+import { calculateDistance } from "../../services/geo";
 
 interface Props {
   lat: number;
@@ -21,65 +21,103 @@ export default function NasaEventsPanel({
   const [events, setEvents] = useState<EonetEvent[]>([]);
 
   useEffect(() => {
-    getEonetEvents().then(setEvents);
+    getEonetEvents()
+      .then(setEvents)
+      .catch(console.error);
   }, []);
 
-  const nearby = events
-    .map((event) => {
-      const geometry =
-        event.geometry[event.geometry.length - 1];
+  const nearby = useMemo(() => {
+    return events
+      .map((event) => {
+        const geometry =
+          event.geometry[event.geometry.length - 1];
 
-      const [lon, eventLat] =
-        geometry.coordinates;
+        const [lon, eventLat] =
+          geometry.coordinates;
 
-      return {
-        event,
-        distance: calculateDistance(
-          lat,
-          lng,
-          eventLat,
-          lon
-        ),
-      };
-    })
-    .filter((item) => item.distance <= 300)
-    .sort((a, b) => a.distance - b.distance);
+        return {
+          event,
+          distance: calculateDistance(
+            lat,
+            lng,
+            eventLat,
+            lon
+          ),
+        };
+      })
+      .sort((a, b) => a.distance - b.distance);
+  }, [events, lat, lng]);
+
+  const closest = nearby[0];
 
   return (
     <div className="rounded-xl bg-slate-800 p-5">
 
       <h3 className="mb-4 text-xl font-bold">
-        🛰️ Eventos Próximos
+        🛰️ Eventos NASA EONET
       </h3>
 
-      {nearby.length === 0 ? (
-        <p className="text-green-400">
-          ✅ Nenhum evento em até 300 km.
+      {!closest ? (
+        <p className="text-slate-400">
+          Carregando eventos...
         </p>
       ) : (
-        <div className="space-y-3">
+        <div className="mb-6 rounded-xl border border-orange-500 bg-slate-700 p-4">
 
-          {nearby.map(({ event, distance }) => (
-            <div
-              key={event.id}
-              className="rounded-lg bg-slate-700 p-3"
-            >
-              <p className="font-semibold">
-                {event.title}
-              </p>
+          <p className="text-xs uppercase tracking-wider text-orange-300">
+            Evento mais próximo
+          </p>
 
-              <p className="text-sm text-slate-300">
-                {event.categories[0]?.title}
-              </p>
+          <h4 className="mt-2 text-lg font-bold">
+            {closest.event.title}
+          </h4>
 
-              <p className="mt-2 text-orange-400 font-bold">
-                📍 {Math.round(distance)} km
-              </p>
-            </div>
-          ))}
+          <p className="mt-1 text-sm text-slate-300">
+            {closest.event.categories
+              .map((category) => category.title)
+              .join(", ")}
+          </p>
+
+          <p className="mt-3 text-2xl font-bold text-orange-400">
+            📍 {Math.round(closest.distance)} km
+          </p>
 
         </div>
       )}
+
+      <div className="space-y-3">
+
+        {nearby.slice(0, 5).map(({ event, distance }) => (
+          <div
+            key={event.id}
+            className="rounded-lg bg-slate-700 p-3"
+          >
+            <div className="flex items-center justify-between">
+
+              <div>
+
+                <p className="font-semibold">
+                  {event.title}
+                </p>
+
+                <p className="text-sm text-slate-400">
+                  {event.categories
+                    .map((category) => category.title)
+                    .join(", ")}
+                </p>
+
+              </div>
+
+              <span className="font-bold text-orange-400">
+                {Math.round(distance)} km
+              </span>
+
+            </div>
+          </div>
+        ))}
+
+      </div>
+
     </div>
   );
 }

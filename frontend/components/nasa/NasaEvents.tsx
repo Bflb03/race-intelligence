@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { circuits } from "../../data/circuits";
-import { calculateDistance } from "../../services/location";
+import { calculateDistance } from "../../services/geo";
 import { getEonetEvents, EonetEvent } from "../../services/eonet";
 
 export default function NasaEvents() {

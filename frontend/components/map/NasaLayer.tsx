@@ -10,6 +10,9 @@ import {
 } from "../../services/eonet";
 
 function getIcon(category: string) {
+
+ 
+
   let emoji = "🛰️";
 
   switch (category.toLowerCase()) {

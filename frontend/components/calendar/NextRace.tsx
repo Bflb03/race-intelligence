@@ -1,13 +1,14 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getNextRace } from "../../services/calendar";
 
 export default function NextRace() {
   const race = getNextRace();
 
-  const calculateTimeLeft = () => {
-    const now = new Date().getTime();
+  const calculateTimeLeft = useCallback(() => {
+    const now = Date.now();
     const target = new Date(race.start).getTime();
 
     const difference = target - now;
@@ -30,10 +31,10 @@ export default function NextRace() {
         (difference % (1000 * 60)) / 1000
       ),
     };
-  };
+  }, [race.start]);
 
   const [timeLeft, setTimeLeft] = useState(
-    calculateTimeLeft()
+    calculateTimeLeft
   );
 
   useEffect(() => {
@@ -42,12 +43,11 @@ export default function NextRace() {
     }, 1000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [calculateTimeLeft]);
 
   return (
     <div className="rounded-xl bg-slate-800 p-5">
-
-      <h3 className="text-xl font-bold mb-4">
+      <h3 className="mb-4 text-xl font-bold">
         🏍️ Próxima Etapa
       </h3>
 
@@ -67,12 +67,10 @@ export default function NextRace() {
 
       {timeLeft ? (
         <div className="grid grid-cols-4 gap-3 text-center">
-
           <div className="rounded-lg bg-slate-700 p-3">
             <div className="text-2xl font-bold">
               {timeLeft.days}
             </div>
-
             <div className="text-xs uppercase">
               Dias
             </div>
@@ -82,7 +80,6 @@ export default function NextRace() {
             <div className="text-2xl font-bold">
               {timeLeft.hours}
             </div>
-
             <div className="text-xs uppercase">
               Horas
             </div>
@@ -92,7 +89,6 @@ export default function NextRace() {
             <div className="text-2xl font-bold">
               {timeLeft.minutes}
             </div>
-
             <div className="text-xs uppercase">
               Min
             </div>
@@ -102,19 +98,16 @@ export default function NextRace() {
             <div className="text-2xl font-bold">
               {timeLeft.seconds}
             </div>
-
             <div className="text-xs uppercase">
               Seg
             </div>
           </div>
-
         </div>
       ) : (
-        <p className="text-green-400 mt-4">
+        <p className="mt-4 text-green-400">
           🟢 Etapa em andamento ou concluída.
         </p>
       )}
-
     </div>
   );
 }
