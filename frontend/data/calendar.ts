@@ -1,0 +1,38 @@
+export const calendar = [
+  {
+    id: 1,
+    circuitId: "interlagos",
+    name: "Interlagos",
+    city: "São Paulo",
+    state: "SP",
+    start: "2026-08-20",
+    end: "2026-08-22",
+  },
+  {
+    id: 2,
+    circuitId: "goiania",
+    name: "Goiânia",
+    city: "Goiânia",
+    state: "GO",
+    start: "2026-12-04",
+    end: "2026-12-06",
+  },
+  {
+    id: 3,
+    circuitId: "cascavel",
+    name: "Cascavel",
+    city: "Cascavel",
+    state: "PR",
+    start: "2026-11-06",
+    end: "2026-11-08",
+  },
+  {
+    id: 4,
+    circuitId: "santacruz",
+    name: "Santa Cruz do Sul",
+    city: "Santa Cruz do Sul",
+    state: "RS",
+    start: "2026-09-25",
+    end: "2026-09-24",
+  },
+];

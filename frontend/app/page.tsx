@@ -1,65 +1,48 @@
+"use client";
+
+import { useState } from "react";
+
+import MainLayout from "../components/layout/MainLayout";
+import MapView from "../components/map/MapView";
+import CircuitPanel from "../components/panels/CircuitPanel";
+import SystemStatus from "../components/dashboard/SystemStatus";
+
+import { Circuit } from "../types/circuit";
+
 export default function Home() {
+
+  const [selectedCircuit, setSelectedCircuit] =
+    useState<Circuit | null>(null);
+
   return (
-    <main className="min-h-screen bg-slate-950 text-white">
 
-      {/* Cabeçalho */}
-      <header className="border-b border-slate-800 p-5">
-        <h1 className="text-3xl font-bold text-green-500">
-          🏁 Race Intelligence
-        </h1>
-      </header>
+    <MainLayout>
 
-      <div className="flex">
+      <SystemStatus />
 
-        {/* Menu */}
-        <aside className="w-64 border-r border-slate-800 p-6 min-h-screen">
+      <div className="grid grid-cols-12 gap-6">
 
-          <ul className="space-y-5">
+        <div className="col-span-8">
 
-            <li>🏠 Dashboard</li>
+          <MapView
+            selectedCircuit={selectedCircuit}
+            setSelectedCircuit={setSelectedCircuit}
+          />
 
-            <li>🛰 Eventos NASA</li>
+        </div>
 
-            <li>🌦 Clima</li>
+        <div className="col-span-4">
 
-            <li>🏎 Autódromos</li>
+          <CircuitPanel
+            selectedCircuit={selectedCircuit}
+          />
 
-            <li>🚨 Alertas</li>
-
-            <li>⚙ Configurações</li>
-
-          </ul>
-
-        </aside>
-
-        {/* Conteúdo */}
-
-        <section className="flex-1 p-8">
-
-          <div className="grid grid-cols-2 gap-6">
-
-            <div className="rounded-xl bg-slate-900 h-64 p-5">
-              🗺️ Mapa
-            </div>
-
-            <div className="rounded-xl bg-slate-900 h-64 p-5">
-              🌦 Clima
-            </div>
-
-            <div className="rounded-xl bg-slate-900 h-64 p-5">
-              🛰 Eventos NASA
-            </div>
-
-            <div className="rounded-xl bg-slate-900 h-64 p-5">
-              🚨 Alertas
-            </div>
-
-          </div>
-
-        </section>
+        </div>
 
       </div>
 
-    </main>
+    </MainLayout>
+
   );
+
 }
