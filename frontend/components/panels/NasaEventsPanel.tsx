@@ -1,5 +1,5 @@
 "use client";
-
+import { getNearbyEvents } from "../../services/nasa";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -27,26 +27,12 @@ export default function NasaEventsPanel({
   }, []);
 
   const nearby = useMemo(() => {
-    return events
-      .map((event) => {
-        const geometry =
-          event.geometry[event.geometry.length - 1];
-
-        const [lon, eventLat] =
-          geometry.coordinates;
-
-        return {
-          event,
-          distance: calculateDistance(
-            lat,
-            lng,
-            eventLat,
-            lon
-          ),
-        };
-      })
-      .sort((a, b) => a.distance - b.distance);
-  }, [events, lat, lng]);
+  return getNearbyEvents(
+    events,
+    lat,
+    lng
+  );
+}, [events, lat, lng]);
 
   const closest = nearby[0];
 
