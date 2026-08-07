@@ -80,7 +80,7 @@ export default function MapView({
 
         <FitBounds />
 
-        {/* <NasaLayer /> */}
+        <NasaLayer />
 
         {circuits.map((circuit) => (
           <Marker
