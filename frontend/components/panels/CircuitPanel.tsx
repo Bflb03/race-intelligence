@@ -3,7 +3,6 @@
 import { Circuit } from "../../types/circuit";
 
 import { weatherDescription } from "../../services/weather";
-
 import { useCircuitData } from "../../hooks/useCircuitData";
 
 import QuickStats from "../dashboard/QuickStats";
@@ -21,21 +20,12 @@ interface Props {
 export default function CircuitPanel({
   selectedCircuit,
 }: Props) {
-
-  const {
-
-    weather,
-
-    race,
-
-  } = useCircuitData(selectedCircuit);
+  const { weather, race } =
+    useCircuitData(selectedCircuit);
 
   if (!selectedCircuit) {
-
     return (
-
       <div className="h-[700px] overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-6 text-white">
-
         <h2 className="text-3xl font-bold">
           🏁 Race Intelligence
         </h2>
@@ -43,19 +33,14 @@ export default function CircuitPanel({
         <p className="mt-6 text-slate-400">
           Selecione um autódromo no mapa.
         </p>
-
       </div>
-
     );
-
   }
 
   return (
-
-    <div className="h-[700px] overflow-y-auto rounded-xl border border-slate-800 bg-slate-900 p-6 text-white space-y-6">
+    <div className="h-[700px] overflow-y-auto space-y-6 rounded-xl border border-slate-800 bg-slate-900 p-6 text-white">
 
       <div>
-
         <h2 className="text-3xl font-bold">
           🏁 {selectedCircuit.name}
         </h2>
@@ -63,7 +48,47 @@ export default function CircuitPanel({
         <p className="mt-2 text-slate-400">
           📍 {selectedCircuit.city} • {selectedCircuit.state}
         </p>
+      </div>
 
+      <div className="rounded-xl bg-slate-800 p-5">
+        <h3 className="mb-4 text-xl font-bold">
+          🏎️ Informações da pista
+        </h3>
+
+        <div className="space-y-3">
+
+          <div className="flex justify-between">
+            <span>📏 Extensão</span>
+            <strong>
+              {selectedCircuit.length.toFixed(3)} km
+            </strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>↩️ Curvas</span>
+            <strong>{selectedCircuit.turns}</strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>🧭 Sentido</span>
+            <strong>{selectedCircuit.direction}</strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>⛰️ Altitude</span>
+            <strong>
+              {selectedCircuit.altitude} m
+            </strong>
+          </div>
+
+          <div className="flex justify-between">
+            <span>⏱️ Recorde</span>
+            <strong>
+              {selectedCircuit.lapRecord}
+            </strong>
+          </div>
+
+        </div>
       </div>
 
       <QuickStats
@@ -94,7 +119,6 @@ export default function CircuitPanel({
           race?.color ?? "bg-slate-700"
         }`}
       >
-
         <p className="text-sm uppercase tracking-widest">
           Race Readiness
         </p>
@@ -106,12 +130,9 @@ export default function CircuitPanel({
         <p className="mt-3 text-xl font-semibold">
           {race?.status ?? "Calculando..."}
         </p>
-
       </div>
 
-      <RiskPanel
-        weather={weather}
-      />
+      <RiskPanel weather={weather} />
 
       <div className="rounded-xl bg-slate-800 p-5">
 
@@ -120,7 +141,6 @@ export default function CircuitPanel({
         </h3>
 
         {weather ? (
-
           <div className="space-y-3">
 
             <div className="flex justify-between">
@@ -136,16 +156,15 @@ export default function CircuitPanel({
             <div className="flex justify-between">
               <span>Condição</span>
               <strong>
-                {weatherDescription(weather.weathercode)}
+                {weatherDescription(
+                  weather.weathercode
+                )}
               </strong>
             </div>
 
           </div>
-
         ) : (
-
           <p>Carregando...</p>
-
         )}
 
       </div>
@@ -158,7 +177,5 @@ export default function CircuitPanel({
       <NextRace />
 
     </div>
-
   );
-
 }
