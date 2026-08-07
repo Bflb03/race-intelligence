@@ -119,6 +119,42 @@ export default function CircuitPanel({
           race?.color ?? "bg-slate-700"
         }`}
       >
+        {race && (
+  <div className="rounded-xl bg-slate-800 p-5">
+    <h3 className="mb-4 text-lg font-bold">
+      📊 Composição da Pontuação
+    </h3>
+
+    <div className="space-y-2 text-sm">
+
+      <div className="flex justify-between">
+        <span>🌤️ Clima</span>
+        <strong>{race.weatherScore}/35</strong>
+      </div>
+
+      <div className="flex justify-between">
+        <span>🛰️ NASA</span>
+        <strong>{race.nasaScore}/20</strong>
+      </div>
+
+      <div className="flex justify-between">
+        <span>🏁 Circuito</span>
+        <strong>{race.circuitScore}/15</strong>
+      </div>
+
+      <div className="flex justify-between">
+        <span>⚠️ Risco</span>
+        <strong>{race.riskScore}/15</strong>
+      </div>
+
+      <div className="flex justify-between">
+        <span>📅 Calendário</span>
+        <strong>{race.calendarScore}/15</strong>
+      </div>
+
+    </div>
+  </div>
+)}
         <p className="text-sm uppercase tracking-widest">
           Race Readiness
         </p>
