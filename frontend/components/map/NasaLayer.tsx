@@ -67,7 +67,7 @@ export default function NasaLayer() {
   const [events, setEvents] = useState<EonetEvent[]>([]);
 
   useEffect(() => {
-    getEonetEvents().then(setEvents);
+    getEonetEvents().then(setEvents).catch(console.error);
   }, []);
 
   return (

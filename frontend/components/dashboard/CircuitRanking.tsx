@@ -53,7 +53,7 @@ export default function CircuitRanking() {
 
     }
 
-    load();
+    load().catch(console.error);
 
   }, []);
 
@@ -66,6 +66,10 @@ export default function CircuitRanking() {
       </h3>
 
       <div className="space-y-3">
+
+        {ranking.length === 0 && (
+          <p className="text-slate-400">Sem dados de clima.</p>
+        )}
 
         {ranking.map((item, index) => (
 

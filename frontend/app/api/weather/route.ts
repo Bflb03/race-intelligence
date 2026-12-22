@@ -20,7 +20,7 @@ export async function GET(
   }
 
   const response = await fetch(
-    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,wind_speed_10m,precipitation_probability&forecast_days=2&timezone=auto`
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m,surface_pressure&hourly=temperature_2m,weather_code,wind_speed_10m,precipitation_probability&forecast_days=2&timezone=auto`
   );
 
   if (!response.ok) {
@@ -40,6 +40,9 @@ export async function GET(
     temperature: data.current.temperature_2m,
     windspeed: data.current.wind_speed_10m,
     weathercode: data.current.weather_code,
+    humidity: data.current.relative_humidity_2m,
+    pressure: data.current.surface_pressure,
+    time: data.current.time,
     hourly: data.hourly,
   });
 }

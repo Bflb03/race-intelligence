@@ -17,6 +17,11 @@ export default function ExecutiveSummary({
   let color = "bg-green-600";
   let title = "Excelente";
 
+  if (score === undefined) {
+    color = "bg-slate-700";
+    title = "Sem dados";
+  }
+
   if ((score ?? 100) < 85) {
     color = "bg-yellow-500";
     title = "Atenção";

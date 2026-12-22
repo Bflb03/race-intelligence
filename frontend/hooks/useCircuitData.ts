@@ -12,6 +12,7 @@ export function useCircuitData(
 ) {
   const [weather, setWeather] =
     useState<WeatherData | null>(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (!selectedCircuit) {
@@ -23,6 +24,9 @@ export function useCircuitData(
     let mounted = true;
 
     async function loadWeather() {
+      setWeather(null);
+      setError(false);
+
       try {
         const data = await getWeather(
           circuit.lat,
@@ -34,6 +38,7 @@ export function useCircuitData(
         }
       } catch (error) {
         console.error(error);
+        if (mounted) setError(true);
       }
     }
 
@@ -54,6 +59,7 @@ export function useCircuitData(
 
   return {
     weather,
+    error,
     race,
     risk,
   };

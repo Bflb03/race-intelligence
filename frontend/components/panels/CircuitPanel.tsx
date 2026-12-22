@@ -20,7 +20,7 @@ interface Props {
 export default function CircuitPanel({
   selectedCircuit,
 }: Props) {
-  const { weather, race } =
+  const { weather, race, error } =
     useCircuitData(selectedCircuit);
 
   if (!selectedCircuit) {
@@ -90,6 +90,12 @@ export default function CircuitPanel({
 
         </div>
       </div>
+
+      {error && (
+        <p className="rounded-xl bg-red-600 p-4 font-semibold">
+          ⚠️ Clima indisponível. Não use o painel para decidir agora.
+        </p>
+      )}
 
       <QuickStats
         temperature={weather?.temperature}

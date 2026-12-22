@@ -3,8 +3,7 @@ import { calendar } from "../data/calendar";
 export function getNextRace() {
   const today = new Date();
 
-  return (
-    calendar.find((race) => new Date(race.start) >= today) ??
-    calendar[calendar.length - 1]
-  );
+  return calendar
+    .filter((race) => new Date(`${race.end}T23:59:59`) >= today)
+    .sort((a, b) => a.start.localeCompare(b.start))[0];
 }

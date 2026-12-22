@@ -8,6 +8,10 @@ export async function getWeather(
     `/api/weather?lat=${lat}&lon=${lon}`
   );
 
+  if (!response.ok) {
+    throw new Error("Clima indisponível");
+  }
+
   return response.json();
 }
 
@@ -42,6 +46,19 @@ export function weatherDescription(
     case 75:
       return "❄️ Neve";
 
+    case 56:
+    case 57:
+    case 66:
+    case 67:
+      return "🌧️ Chuva congelante";
+
+    case 80:
+    case 81:
+    case 82:
+      return "🌧️ Pancadas de chuva";
+
+    case 96:
+    case 99:
     case 95:
       return "⛈️ Tempestade";
 

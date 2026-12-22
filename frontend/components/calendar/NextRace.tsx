@@ -9,7 +9,9 @@ export default function NextRace() {
 
   const calculateTimeLeft = useCallback(() => {
     const now = Date.now();
-    const target = new Date(race.start).getTime();
+    if (!race) return null;
+
+    const target = new Date(`${race.start}T00:00:00`).getTime();
 
     const difference = target - now;
 
@@ -31,7 +33,7 @@ export default function NextRace() {
         (difference % (1000 * 60)) / 1000
       ),
     };
-  }, [race.start]);
+  }, [race]);
 
   const [timeLeft, setTimeLeft] = useState(
     calculateTimeLeft
@@ -44,6 +46,14 @@ export default function NextRace() {
 
     return () => clearInterval(timer);
   }, [calculateTimeLeft]);
+
+  if (!race) {
+    return (
+      <div className="rounded-xl bg-slate-800 p-5">
+        🏍️ Próximo calendário a definir.
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-xl bg-slate-800 p-5">

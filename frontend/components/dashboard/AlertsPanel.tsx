@@ -43,7 +43,11 @@ export default function AlertsPanel({
   }
 
   if (alerts.length === 0) {
-    alerts.push("✅ Nenhum alerta crítico.");
+    alerts.push(
+      temperature === undefined
+        ? "⏳ Sem dados de clima."
+        : "✅ Nenhum alerta crítico."
+    );
   }
 
   return (

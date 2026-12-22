@@ -73,7 +73,7 @@ export default function SystemStatus() {
 
         <div>
           <p className="text-sm font-semibold">
-            {lastUpdate.toLocaleTimeString()}
+            {lastUpdate.toLocaleTimeString("pt-BR")}
           </p>
 
           <p className="text-xs text-slate-400">
