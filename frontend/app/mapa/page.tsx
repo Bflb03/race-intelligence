@@ -1,51 +1,23 @@
 "use client";
 
-import { useState } from "react";
 import dynamic from "next/dynamic";
+import { useStore } from "../../components/app/store";
+import NasaEventsPanel from "../../components/panels/NasaEventsPanel";
 
-import MainLayout from "../../components/layout/MainLayout";
-import CircuitPanel from "../../components/panels/CircuitPanel";
-import SystemStatus from "../../components/dashboard/SystemStatus";
-import CircuitRanking from "../../components/dashboard/CircuitRanking";
+const MapView = dynamic(() => import("../../components/map/MapView"), {
+  ssr: false,
+  loading: () => <div className="card h-[700px]">Carregando mapa...</div>,
+});
 
-import { Circuit } from "../../types/circuit";
-
-const MapView = dynamic(
-  () => import("../../components/map/MapView"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-[700px] items-center justify-center rounded-xl bg-slate-900">
-        Carregando mapa...
-      </div>
-    ),
-  }
-);
-
-export default function Home() {
-  const [selectedCircuit, setSelectedCircuit] =
-    useState<Circuit | null>(null);
+export default function Mapa() {
+  const { circuit, setCircuit } = useStore();
 
   return (
-    <MainLayout>
-      <SystemStatus />
-
-      <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-8">
-          <MapView
-            selectedCircuit={selectedCircuit}
-            setSelectedCircuit={setSelectedCircuit}
-          />
-        </div>
-
-        <div className="col-span-4 space-y-6">
-          <CircuitPanel
-            selectedCircuit={selectedCircuit}
-          />
-
-          <CircuitRanking />
-        </div>
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="relative z-0 min-w-0 lg:col-span-2">
+        <MapView selectedCircuit={circuit} setSelectedCircuit={setCircuit} />
       </div>
-    </MainLayout>
+      <NasaEventsPanel lat={circuit.lat} lng={circuit.lng} />
+    </div>
   );
 }

@@ -41,13 +41,13 @@ export default function Social({ laps, isDemo, track }: { laps: Lap[]; isDemo: b
 
   return (
     <section className="max-w-xl space-y-3">
-      {isDemo && <p className="border border-yellow-400 p-2 text-sm text-yellow-400">Carregue um CSV real na aba Telemetria para liberar o story.</p>}
-      <input value={rider} onChange={(e) => setRider(e.target.value)} placeholder="Nome do piloto" aria-label="Nome do piloto" className="w-full bg-zinc-900 p-2" />
-      <input value={session} onChange={(e) => setSession(e.target.value)} aria-label="Nome da sessão" className="w-full bg-zinc-900 p-2" />
-      {!isDemo && <pre className="whitespace-pre-wrap bg-zinc-950 p-4 text-sm">{caption}</pre>}
+      {isDemo && <p className="rounded-xl border border-accent p-3 text-sm text-accent">Carregue um CSV real na aba Telemetria para liberar o story.</p>}
+      <input value={rider} onChange={(e) => setRider(e.target.value)} placeholder="Nome do piloto" aria-label="Nome do piloto" className="field" />
+      <input value={session} onChange={(e) => setSession(e.target.value)} aria-label="Nome da sessão" className="field" />
+      {!isDemo && <pre className="whitespace-pre-wrap card text-sm">{caption}</pre>}
       <div className="flex gap-2">
-        <button disabled={isDemo} onClick={story} className="bg-yellow-400 px-4 py-2 font-bold text-black disabled:opacity-40">Baixar story (PNG)</button>
-        <button disabled={isDemo} onClick={() => navigator.clipboard.writeText(caption)} className="border border-zinc-600 px-4 py-2 disabled:opacity-40">Copiar legenda</button>
+        <button disabled={isDemo} onClick={story} className="btn">Baixar story (PNG)</button>
+        <button disabled={isDemo} onClick={() => navigator.clipboard.writeText(caption)} className="btn-ghost">Copiar legenda</button>
       </div>
     </section>
   );

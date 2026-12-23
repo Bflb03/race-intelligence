@@ -1,74 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { demoLaps } from "../components/pitwall/aim";
-import Garage from "../components/pitwall/Garage";
-import Social from "../components/pitwall/Social";
-import Telemetry from "../components/pitwall/Telemetry";
+import { Gauge, Share2, Wrench } from "lucide-react";
+import { useStore } from "../components/app/store";
+import { fmt } from "../components/pitwall/aim";
 import Weather from "../components/pitwall/Weather";
-import { circuits } from "../data/circuits";
+import { getNextRace } from "../services/calendar";
 
-const tabs = ["Pista", "Telemetria", "Mecânica", "Social"];
+const actions = [
+  { href: "/telemetria", title: "Analisar voltas", text: "Carregar CSV da AiM", icon: Gauge },
+  { href: "/mecanica", title: "Registrar acerto", text: "Pneus, pressões, suspensão", icon: Wrench },
+  { href: "/social", title: "Criar story", text: "Imagem e legenda", icon: Share2 },
+];
 
-export default function PitWall() {
-  const [tab, setTab] = useState(tabs[0]);
-  const [data, setData] = useState(() => ({ laps: demoLaps(), isDemo: true, id: 0 }));
-  const [circuit, setCircuit] = useState(circuits[0]);
+export default function Inicio() {
+  const { circuit, laps, isDemo } = useStore();
+  const race = getNextRace();
+  const full = laps.filter((l) => !l.partial);
 
   return (
-    <main className="min-h-screen bg-black p-4 text-white md:p-8">
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b-4 border-yellow-400 pb-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-yellow-400">
-            W2V Racing · Moto1000GP
-          </p>
-          <h1 className="text-3xl font-black italic uppercase">Race Intelligence</h1>
-        </div>
-        <div className="flex gap-4 text-sm text-zinc-400 underline">
-          <Link href="/publico">Página pública</Link>
-          <Link href="/mapa">Mapa e eventos</Link>
-        </div>
-      </header>
+    <>
+      <Weather circuit={circuit} compact />
 
-      <nav className="my-4 flex flex-wrap gap-2">
-        {circuits.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setCircuit(c)}
-            className={`px-4 py-2 text-sm font-bold uppercase ${
-              c.id === circuit.id ? "bg-yellow-400 text-black" : "bg-zinc-900"
-            }`}
-          >
-            {c.city}
-          </button>
-        ))}
-      </nav>
-
-      <p className="mb-4 text-sm text-zinc-400">
-        {circuit.name} · {circuit.length.toFixed(3)} km · {circuit.turns} curvas · {circuit.altitude} m
-      </p>
-
-      <div className="mb-4 flex flex-wrap gap-4 border-b border-zinc-800">
-        {tabs.map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`pb-2 font-black uppercase italic ${t === tab ? "border-b-4 border-yellow-400" : "text-zinc-500"}`}>
-            {t}
-          </button>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {actions.map(({ href, title, text, icon: Icon }) => (
+          <Link key={href} href={href} className="card hover:border-accent">
+            <Icon className="text-accent" />
+            <p className="mt-3 text-lg font-bold">{title}</p>
+            <p className="text-sm text-muted">{text}</p>
+          </Link>
         ))}
       </div>
 
-      <div hidden={tab !== "Pista"}>
-        <Weather key={circuit.id} circuit={circuit} />
+      <div className="grid gap-3 md:grid-cols-3">
+        <div className="card">
+          <p className="label">Melhor volta</p>
+          <p className="mt-2 font-mono text-3xl font-bold">{isDemo || !full.length ? "--" : fmt(Math.min(...full.map((l) => l.time)))}</p>
+          <p className="text-sm text-muted">{isDemo ? "Nenhum arquivo carregado" : "Do arquivo carregado"}</p>
+        </div>
+        <div className="card">
+          <p className="label">Próxima etapa</p>
+          <p className="mt-2 text-2xl font-bold">{race?.city ?? "A definir"}</p>
+          <p className="text-sm text-muted">{race ? `${race.start.split("-").reverse().join("/")} a ${race.end.split("-").reverse().join("/")}` : "Calendário ainda não cadastrado"}</p>
+        </div>
+        <div className="card">
+          <p className="label">Pista</p>
+          <p className="mt-2 text-2xl font-bold">{circuit.length.toFixed(3)} km · {circuit.turns} curvas</p>
+          <p className="text-sm text-muted">{circuit.direction} · {circuit.altitude} m · recorde cadastrado {circuit.lapRecord}</p>
+        </div>
       </div>
-      <div hidden={tab !== "Telemetria"}>
-        <Telemetry laps={data.laps} isDemo={data.isDemo} onLoad={(laps) => setData({ laps, isDemo: false, id: data.id + 1 })} />
-      </div>
-      <div hidden={tab !== "Mecânica"}>
-        <Garage circuit={circuit.city} />
-      </div>
-      <div hidden={tab !== "Social"}>
-        <Social laps={data.laps} isDemo={data.isDemo} track={circuit.city} />
-      </div>
-    </main>
+    </>
   );
 }

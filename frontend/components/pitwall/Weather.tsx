@@ -27,30 +27,19 @@ function verdict(rain: number, wet: boolean) {
   return { label: "SEM CHUVA À VISTA", tone: "bg-emerald-500 text-black" };
 }
 
-export default function Weather({ circuit }: { circuit: Circuit }) {
-  const [data, setData] = useState<Forecast | null>(null);
-  const [failed, setFailed] = useState(false);
+export function useForecast(circuit: Circuit) {
+  const [state, setState] = useState<{ id: string; data: Forecast | null } | null>(null);
 
   useEffect(() => {
     let active = true;
 
     async function load() {
+      let data: Forecast | null = null;
       try {
-        const res = await fetch(
-          `/api/weather?lat=${circuit.lat}&lon=${circuit.lng}`
-        );
-        if (!res.ok) throw new Error();
-        const json: Forecast = await res.json();
-        if (active) {
-          setData(json);
-          setFailed(false);
-        }
-      } catch {
-        if (active) {
-          setData(null);
-          setFailed(true);
-        }
-      }
+        const res = await fetch(`/api/weather?lat=${circuit.lat}&lon=${circuit.lng}`);
+        if (res.ok) data = await res.json();
+      } catch {}
+      if (active) setState({ id: circuit.id, data });
     }
 
     load();
@@ -61,9 +50,16 @@ export default function Weather({ circuit }: { circuit: Circuit }) {
     };
   }, [circuit]);
 
+  const current = state?.id === circuit.id ? state : null;
+  return { data: current?.data ?? null, failed: current !== null && current.data === null };
+}
+
+export default function Weather({ circuit, compact = false }: { circuit: Circuit; compact?: boolean }) {
+  const { data, failed } = useForecast(circuit);
+
   if (!data) {
     return (
-      <div className="border border-zinc-800 bg-zinc-950 p-6 text-zinc-400">
+      <div className="card text-muted">
         {failed
           ? "⚠️ Clima indisponível. Sem previsão, não há indicação de pista."
           : "Carregando previsão..."}
@@ -77,7 +73,7 @@ export default function Weather({ circuit }: { circuit: Circuit }) {
     0,
     h.time.findIndex((t) => t.slice(0, 13) >= data.time.slice(0, 13))
   );
-  const hours = h.time.slice(start, start + 12).map((t, i) => ({
+  const hours = h.time.slice(start, start + (compact ? 6 : 12)).map((t, i) => ({
     time: t.slice(11, 16),
     temp: h.temperature_2m[start + i],
     rain: h.precipitation_probability[start + i],
@@ -100,34 +96,35 @@ export default function Weather({ circuit }: { circuit: Circuit }) {
 
   return (
     <div className="space-y-3">
-      <div className={`p-5 ${v.tone}`}>
+      <div className={`rounded-2xl p-6 ${v.tone}`}>
+        <p className="text-xs font-bold uppercase tracking-wider">Pista agora</p>
         <p className="text-4xl font-black italic">{v.label}</p>
         <p className="text-sm font-semibold">
           Maior chance de chuva nas próximas 3 h: {rain}%
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-px bg-zinc-800 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map(([label, value]) => (
-          <div key={label} className="bg-zinc-950 p-4">
-            <p className="text-xs uppercase text-zinc-500">{label}</p>
+          <div key={label} className="card">
+            <p className="text-xs uppercase text-muted">{label}</p>
             <p className="font-mono text-2xl font-bold">{value}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex gap-px overflow-x-auto bg-zinc-800">
+      <div className="card flex gap-2 overflow-x-auto">
         {hours.map((x, i) => (
-          <div key={i} className="min-w-20 flex-1 bg-zinc-950 p-2 text-center">
-            <p className="text-xs text-zinc-500">{x.time}</p>
-            <div className="relative my-2 h-16 bg-zinc-900">
+          <div key={i} className="min-w-16 flex-1 text-center">
+            <p className="text-xs text-muted">{x.time}</p>
+            <div className="relative my-2 h-16 overflow-hidden rounded-lg bg-raised">
               <div
                 className="absolute bottom-0 w-full bg-sky-500"
                 style={{ height: `${x.rain}%` }}
               />
             </div>
             <p className="font-mono text-sm">{x.rain}%</p>
-            <p className="font-mono text-sm text-zinc-400">
+            <p className="font-mono text-sm text-muted">
               {Math.round(x.temp)}°
             </p>
           </div>

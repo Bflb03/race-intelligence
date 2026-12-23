@@ -68,7 +68,7 @@ export default function MapView({
 
       <MapContainer
         style={{
-          height: "700px",
+          height: "min(70vh, 700px)",
           width: "100%",
           borderRadius: "16px",
         }}

@@ -45,24 +45,24 @@ export default function Garage({ circuit }: { circuit: string }) {
 
   return (
     <section className="space-y-3">
-      <p className="text-sm text-yellow-400">Salvo só neste aparelho e navegador. Baixe o CSV ao fim do dia.</p>
+      <p className="text-sm text-accent">Salvo só neste aparelho e navegador. Baixe o CSV ao fim do dia.</p>
       <form onSubmit={add} className="grid grid-cols-2 gap-2 md:grid-cols-3">
         {fields.map((f) => (
-          <label key={f} className="text-xs uppercase text-zinc-500">
+          <label key={f} className="text-xs uppercase text-muted">
             {f}
-            <input name={f} required={f === "Sessão"} className="mt-1 w-full bg-zinc-900 p-2 text-sm normal-case text-white" />
+            <input name={f} required={f === "Sessão"} className="field mt-1 normal-case" />
           </label>
         ))}
-        <button className="col-span-full bg-yellow-400 p-2 font-bold text-black">Registrar acerto</button>
+        <button className="btn col-span-full">Registrar acerto</button>
       </form>
       {rows.map((r, i) => (
-        <div key={i} className="bg-zinc-950 p-3 text-sm">
-          <p className="font-bold">{r["Sessão"]} · {r.Pista} <span className="text-zinc-500">{r.Quando}</span></p>
-          <p className="text-zinc-400">{fields.slice(1).filter((f) => r[f]).map((f) => `${f}: ${r[f]}`).join(" | ")}</p>
+        <div key={i} className="card text-sm">
+          <p className="font-bold">{r["Sessão"]} · {r.Pista} <span className="text-muted">{r.Quando}</span></p>
+          <p className="text-muted">{fields.slice(1).filter((f) => r[f]).map((f) => `${f}: ${r[f]}`).join(" | ")}</p>
           <button onClick={() => confirm("Apagar este registro?") && save(rows.filter((_, k) => k !== i))} className="text-xs text-red-500">Apagar</button>
         </div>
       ))}
-      {rows.length > 0 && <button onClick={download} className="border border-zinc-600 px-3 py-2 text-sm">Baixar CSV</button>}
+      {rows.length > 0 && <button onClick={download} className="btn-ghost">Baixar CSV</button>}
     </section>
   );
 }

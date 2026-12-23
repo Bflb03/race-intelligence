@@ -5,7 +5,7 @@ import { fmt, Lap, parseAim, Point, sectors } from "./aim";
 
 function Chart({ a, b, field, title }: { a: Point[]; b: Point[]; field: "speed" | "rpm"; title: string }) {
   const all = [...a, ...b].filter((p) => p[field] !== null);
-  if (!all.length) return <p className="bg-zinc-950 p-4 text-sm text-zinc-500">{title}: canal não encontrado no arquivo.</p>;
+  if (!all.length) return <p className="card text-sm text-muted">{title}: canal não encontrado no arquivo.</p>;
   const maxD = Math.max(...all.map((p) => p.d)) || 1;
   const min = Math.min(...all.map((p) => (p[field] as number)));
   const max = Math.max(...all.map((p) => (p[field] as number)));
@@ -15,8 +15,8 @@ function Chart({ a, b, field, title }: { a: Point[]; b: Point[]; field: "speed" 
       .join(" ");
 
   return (
-    <div className="bg-zinc-950 p-4">
-      <div className="flex justify-between text-xs uppercase text-zinc-500">
+    <div className="card">
+      <div className="flex justify-between text-xs uppercase text-muted">
         <span>{title}</span>
         <span>
           {Math.round(min)} a {Math.round(max)}
@@ -31,7 +31,10 @@ function Chart({ a, b, field, title }: { a: Point[]; b: Point[]; field: "speed" 
 }
 
 export default function Telemetry({ laps, isDemo, onLoad }: { laps: Lap[]; isDemo: boolean; onLoad: (laps: Lap[]) => void }) {
-  const [pick, setPick] = useState<[number, number]>([0, 1]);
+  const [pick, setPick] = useState<[number, number]>(() => {
+    const order = laps.map((l, k) => ({ l, k })).filter((x) => !x.l.partial).sort((x, y) => x.l.time - y.l.time);
+    return [order[0]?.k ?? 0, order[1]?.k ?? order[0]?.k ?? 0];
+  });
   const [error, setError] = useState("");
 
   async function load(file?: File) {
@@ -57,19 +60,19 @@ export default function Telemetry({ laps, isDemo, onLoad }: { laps: Lap[]; isDem
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-zinc-400">Race Studio → exportar em CSV → carregar aqui</p>
-        <label className="cursor-pointer bg-yellow-400 px-4 py-2 text-sm font-bold text-black">
+        <p className="text-sm text-muted">Race Studio → exportar em CSV → carregar aqui</p>
+        <label className="cursor-pointer btn">
           Carregar CSV da AiM
           <input type="file" accept=".csv" className="sr-only" onChange={(e) => load(e.target.files?.[0])} />
         </label>
       </div>
-      {isDemo && <p className="border border-yellow-400 p-2 text-sm text-yellow-400">DEMONSTRAÇÃO: dados inventados, não são da moto.</p>}
-      {error && <p className="bg-red-600 p-2 text-sm">{error}</p>}
+      {isDemo && <p className="rounded-xl border border-accent p-3 text-sm text-accent">DEMONSTRAÇÃO: dados inventados, não são da moto.</p>}
+      {error && <p className="rounded-xl bg-red-600 p-3 text-sm">{error}</p>}
 
-      <div className="grid gap-px bg-zinc-800 md:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-4">
         {[["Melhor volta", fmt(best)], ["Ideal (melhores trechos)", fmt(bestSectors.reduce((x, y) => x + y))], ["Voltas completas", String(full.length)], ["Diferença B − A", `${delta > 0 ? "+" : ""}${delta.toFixed(3)} s`]].map(([k, v]) => (
-          <div key={k} className="bg-zinc-950 p-4">
-            <p className="text-xs uppercase text-zinc-500">{k}</p>
+          <div key={k} className="card">
+            <p className="text-xs uppercase text-muted">{k}</p>
             <p className="font-mono text-2xl font-bold">{v}</p>
           </div>
         ))}
@@ -77,9 +80,9 @@ export default function Telemetry({ laps, isDemo, onLoad }: { laps: Lap[]; isDem
 
       <div className="flex gap-3 text-sm">
         {[0, 1].map((i) => (
-          <label key={i} className={i ? "text-sky-400" : "text-yellow-400"}>
+          <label key={i} className={i ? "text-sky-400" : "text-accent"}>
             Volta {i ? "B" : "A"}{" "}
-            <select value={pick[i]} onChange={(e) => setPick(i ? [pick[0], +e.target.value] : [+e.target.value, pick[1]])} className="bg-zinc-900 p-1">
+            <select value={pick[i]} onChange={(e) => setPick(i ? [pick[0], +e.target.value] : [+e.target.value, pick[1]])} className="rounded-lg bg-raised p-1">
               {laps.map((l, k) => <option key={l.n} value={k}>{l.n} · {fmt(l.time)}</option>)}
             </select>
           </label>
@@ -89,14 +92,14 @@ export default function Telemetry({ laps, isDemo, onLoad }: { laps: Lap[]; isDem
       <Chart a={a.points} b={b.points} field="speed" title="Velocidade (km/h) × distância" />
       <Chart a={a.points} b={b.points} field="rpm" title="RPM × distância" />
 
-      <div className="overflow-x-auto">
+      <div className="card overflow-x-auto">
         <table className="w-full text-right font-mono text-sm">
-          <thead className="text-zinc-500">
+          <thead className="text-muted">
             <tr><th className="text-left">Volta</th><th>Tempo</th><th>Trecho 1</th><th>Trecho 2</th><th>Trecho 3</th><th>Máx. km/h</th></tr>
           </thead>
           <tbody>
             {laps.map((l) => (
-              <tr key={l.n} className={`border-t border-zinc-800 ${l.partial ? "text-zinc-600" : ""}`}>
+              <tr key={l.n} className={`border-t border-line ${l.partial ? "text-zinc-600" : ""}`}>
                 <td className="py-1 text-left">{l.n}{l.partial ? " (box)" : ""}</td>
                 <td className={!l.partial && l.time === best ? "text-fuchsia-400" : ""}>{fmt(l.time)}</td>
                 {sectors(l).map((s, i) => <td key={i} className={!l.partial && s === bestSectors[i] ? "text-fuchsia-400" : ""}>{s.toFixed(3)}</td>)}
@@ -106,7 +109,7 @@ export default function Telemetry({ laps, isDemo, onLoad }: { laps: Lap[]; isDem
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-zinc-500">Trechos são terços da volta por distância, não os setores oficiais da pista.</p>
+      <p className="text-xs text-muted">Trechos são terços da volta por distância, não os setores oficiais da pista.</p>
     </section>
   );
 }

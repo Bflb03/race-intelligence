@@ -37,7 +37,7 @@ export default function NasaEventsPanel({
   const closest = nearby[0];
 
   return (
-    <div className="rounded-xl bg-slate-800 p-5">
+    <div className="bg-surface border border-line p-5 rounded-2xl">
 
       <h3 className="mb-4 text-xl font-bold">
         🛰️ Eventos NASA EONET
@@ -48,7 +48,7 @@ export default function NasaEventsPanel({
           Carregando eventos...
         </p>
       ) : (
-        <div className="mb-6 rounded-xl border border-orange-500 bg-slate-700 p-4">
+        <div className="mb-6 rounded-xl border border-orange-500 bg-raised p-4">
 
           <p className="text-xs uppercase tracking-wider text-orange-300">
             Evento mais próximo
@@ -76,7 +76,7 @@ export default function NasaEventsPanel({
         {nearby.slice(0, 5).map(({ event, distance }) => (
           <div
             key={event.id}
-            className="rounded-lg bg-slate-700 p-3"
+            className="rounded-lg bg-raised p-3"
           >
             <div className="flex items-center justify-between">
 
